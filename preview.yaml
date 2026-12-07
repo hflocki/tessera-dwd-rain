@@ -8,6 +8,9 @@ tiles:
     name: Dry
     entity: sensor.dry_forecast
     sizes: [1x1, 2x1, 3x2]
+  - tile: rain_radar
+    name: Radar
+    entity: binary_sensor.precipitation_expected
 
 states:
   sensor.dwd_precipitation_forecast_home:
@@ -25,3 +28,8 @@ states:
   sensor.dry_forecast:
     state: "0"
     attributes: { friendly_name: Dry, next_start: null, next_end: null, next_length: null, forecast: { "{now}": 0 } }
+  binary_sensor.precipitation_expected:
+    state: "on"
+    attributes:
+      friendly_name: Precipitation expected
+      forecast_5min: [ { start: "{now+0m}", intensity: 0 }, { start: "{now+5m}", intensity: 0 }, { start: "{now+10m}", intensity: 0 }, { start: "{now+15m}", intensity: 0 }, { start: "{now+20m}", intensity: 0 }, { start: "{now+25m}", intensity: 0.4 }, { start: "{now+30m}", intensity: 1.6 }, { start: "{now+35m}", intensity: 3.2 }, { start: "{now+40m}", intensity: 0.8 }, { start: "{now+45m}", intensity: 0 }, { start: "{now+50m}", intensity: 0 }, { start: "{now+55m}", intensity: 0 }, { start: "{now+60m}", intensity: 0 }, { start: "{now+65m}", intensity: 0.2 }, { start: "{now+70m}", intensity: 0 }, { start: "{now+75m}", intensity: 0 }, { start: "{now+80m}", intensity: 0 }, { start: "{now+85m}", intensity: 0 }, { start: "{now+90m}", intensity: 0 }, { start: "{now+95m}", intensity: 0 }, { start: "{now+100m}", intensity: 0 }, { start: "{now+105m}", intensity: 0 }, { start: "{now+110m}", intensity: 0 }, { start: "{now+115m}", intensity: 0 }, { start: "{now+120m}", intensity: 0 } ]

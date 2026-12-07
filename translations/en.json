@@ -20,12 +20,13 @@
   },
   "app": {
     "name": "Rain (DWD)",
-    "summary": "When it rains in the next two hours and for how long, from the DWD radar forecast.",
+    "summary": "When it rains in the next two hours and for how long, from the DWD radar forecast (DWD Precipitation Forecast or DWD Precipitation).",
     "tile_name": "Rain",
     "tile_example": "Rain in 25 min, for 20 min",
     "chart": "Show the chart",
     "chart_hint": "The forecast of the next two hours as bars under the words, where there is room.",
     "step": "Forecast step",
-    "step_hint": "Minutes between two values of the sensor's forecast; 5 for the DWD nowcast."
+    "step_hint": "Minutes between two values of the sensor's forecast; 5 for the DWD nowcast.",
+    "tile_radar_name": "Rain (DWD Precipitation)"
   }
 }

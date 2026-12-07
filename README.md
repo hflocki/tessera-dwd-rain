@@ -1,6 +1,8 @@
 # Rain (DWD)
 
-This use the hacs integration [DWD Precipitation Forecast](https://github.com/stoppegp/ha-dwd-precipitation-forecast)   
+It works with either of two HACS integrations: [DWD Precipitation Forecast](https://github.com/stoppegp/ha-dwd-precipitation-forecast)
+(tile **Rain**) or [DWD Precipitation](https://github.com/Hoffmann77/ha-dwd-precipitation) (tile **Rain (DWD
+Precipitation)**).
 
 When it rains in the next two hours, from a DWD precipitation forecast sensor in Home Assistant: the icon in a circle
 that turns blue while it rains or will within the hour, a sentence such as "In 25 min. it rains for 20 min." or "No
@@ -17,10 +19,20 @@ blue, a downpour purple).
 3. In **Layout**, place the **Rain** tile (2 x 1 or wider) and choose the sensor in its inspector. Only sensors with a
    `forecast` are offered.
 
+### With DWD Precipitation
+
+1. Have [DWD Precipitation](https://github.com/Hoffmann77/ha-dwd-precipitation) set up for your place, and turn on
+   **extra state attributes** in its options. Only then does its binary sensor "Precipitation expected" carry the
+   forecast as `forecast_5min`.
+2. Add the plugin as above, place the **Rain (DWD Precipitation)** tile and choose that binary sensor. Only entities
+   with `forecast_5min` are offered.
+3. The tile reads when the rain starts and stops from the five-minute forecast: any rain above 0 mm/h counts, so it can
+   differ from the integration's own start and end sensors, which use its threshold.
+
 ## Options
 
 - **Show the chart**: the bars under the words, where the tile has room for them.
-- **Forecast step**: the minutes between two values of the forecast, 5 for the DWD nowcast.
+- **Forecast step** (tile **Rain** only): the minutes between two values of the forecast, 5 for the DWD nowcast.
 
 ## Good to know
 

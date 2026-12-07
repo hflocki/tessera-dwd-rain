@@ -12,6 +12,8 @@ using tessera::Font;
 namespace ui = tessera::ui;
 
 static constexpr int MAX_BARS = 24;       // two hours in five-minute steps
+static constexpr int MAX_STEPS = 25;      // a radar series: now and 24 steps ahead
+static constexpr uint32_t STEP_S = 300;   // a radar series moves in five-minute steps
 static constexpr uint32_t RAINY = 0xF0597;    // weather-rainy
 static constexpr uint32_t POURING = 0xF0596;  // weather-pouring
 
@@ -47,13 +49,15 @@ static theme::Role rain_role(float mm) {
 // sentence of when it rains and for how long, and under it the forecast of the next two hours as bars.
 class RainTile : public tessera::Tile {
  public:
-  explicit RainTile(const tessera::Plugin *plugin) : plugin_(plugin) {}
+  // radar: the tile of a "precipitation expected" binary sensor, which brings only the series; when rain starts and
+  // stops is read from it here.
+  RainTile(const tessera::Plugin *plugin, bool radar) : plugin_(plugin), radar_(radar) {}
 
   void create(const tessera::TileContext &c) override {
     width_ = c.width;
     height_ = c.height;
     chart_ = c.options["chart"] | true;
-    step_ = std::max(1, std::min(15, c.options["step"] | 5));
+    step_ = radar_ ? 5 : std::max(1, std::min(15, c.options["step"] | 5));
     snprintf(name_, sizeof name_, "%s", c.name && *c.name ? c.name : plugin_->text("rain"));
 
     title_h_ = ui::line_height(Font::TITLE);
@@ -148,6 +152,10 @@ class RainTile : public tessera::Tile {
     unavailable_ = strcmp(state, "unavailable") == 0 || strcmp(state, "unknown") == 0;
     now_rate_ = have_entity_ && !unavailable_ ? strtof(state, nullptr) : 0.0f;
     JsonObjectConst a = data["attributes"];
+    if (radar_) {
+      read_series(a);
+      return;
+    }
     start_ = a["start"] | 0u;
     end_ = a["end"] | 0u;
     minutes_ = a["minutes"] | 0.0f;
@@ -230,6 +238,33 @@ class RainTile : public tessera::Tile {
     return text;
   }
 
+  // The radar series: rain rates (mm/h) in five-minute steps from the first step's start. The rain now is the first
+  // step; the rain starts with the first wet step and stops with the first dry one after it. Without a dry step the
+  // end is past the forecast.
+  void read_series(JsonObjectConst a) {
+    const uint32_t first = a["first"] | 0u;
+    float series[MAX_STEPS]{};
+    int n = 0;
+    for (JsonVariantConst v : a["rain"].as<JsonArrayConst>()) {
+      if (n >= MAX_STEPS) break;
+      series[n++] = v.isNull() ? 0.0f : (v | 0.0f);
+    }
+    count_ = std::min(n, MAX_BARS);
+    std::copy(series, series + count_, rain_);
+    if (unavailable_) now_rate_ = 0.0f;
+    else now_rate_ = n > 0 ? series[0] : 0.0f;
+    minutes_ = 0.0f;
+    start_ = end_ = 0;
+    if (!first) return;
+    int wet = 0;
+    while (wet < n && series[wet] <= 0.0f) ++wet;
+    if (wet == n) return;
+    int dry = wet;
+    while (dry < n && series[dry] > 0.0f) ++dry;
+    start_ = first + wet * STEP_S;
+    if (dry < n) end_ = first + dry * STEP_S;
+  }
+
   // A bar per step from now, its height by the rain rate: light rain shows, a downpour fills the chart (square root).
   void paint_chart() {
     const int room = chart_h_ - ui::px(2);
@@ -246,7 +281,7 @@ class RainTile : public tessera::Tile {
   char name_[48]{};
   int width_ = 0, height_ = 0, title_h_ = 0, line_h_ = 0, body_h_ = 0, gap_ = 0, top_ = 0, dia_ = 0;
   int text_x_ = 0, now_w_ = 0, chart_h_ = 0, chart_y_ = 0, bars_ = 0, bar_w_ = 0, bar_gap_ = 0, step_ = 5;
-  bool chart_ = true, compact_ = false, have_entity_ = false, unavailable_ = false;
+  bool radar_ = false, chart_ = true, compact_ = false, have_entity_ = false, unavailable_ = false;
   uint32_t start_ = 0, end_ = 0;
   float minutes_ = 0, now_rate_ = 0;
   float rain_[MAX_BARS]{};
@@ -256,7 +291,8 @@ class RainTile : public tessera::Tile {
 };
 
 void DwdRain::setup() {
-  add_tile("rain", [this]() { return new RainTile(this); });
+  add_tile("rain", [this]() { return new RainTile(this, false); });
+  add_tile("rain_radar", [this]() { return new RainTile(this, true); });
 }
 
 }  // namespace esphome::dwd_rain

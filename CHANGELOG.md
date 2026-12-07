@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+- A second tile, **Rain (DWD Precipitation)**, for the "precipitation expected" binary sensor of the DWD Precipitation
+  integration (with its "extra state attributes" option on): the tile reads when the rain starts and stops from its
+  five-minute forecast.
+
 ## 1.1.4
 - The README links to the DWD precipitation forecast sensor the tile needs.
 
