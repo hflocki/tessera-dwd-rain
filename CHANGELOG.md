@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+- A change between the light and the dark look paints the words, the icon and its circle again, so they are not too
+  faint on a screen that keeps its pages.
+
 ## 1.2.0
 - A second tile, **Rain (DWD Precipitation)**, for the "precipitation expected" binary sensor of the DWD Precipitation
   integration (with its "extra state attributes" option on): the tile reads when the rain starts and stops from its

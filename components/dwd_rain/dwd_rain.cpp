@@ -194,11 +194,7 @@ class RainTile : public tessera::Tile {
     }
 
     ui::set_text(line_, line);
-    ui::set_color(line_, theme::INK_SOFT);
-    if (title_) {
-      ui::set_text(title_, name_);
-      ui::set_color(title_, theme::INK);
-    }
+    if (title_) ui::set_text(title_, name_);
     char rate[24] = "";
     if (now_rate_ > 0) {
       snprintf(rate, sizeof rate, "%.1f mm/h", now_rate_);
@@ -206,25 +202,22 @@ class RainTile : public tessera::Tile {
         for (char *p = rate; *p; ++p)
           if (*p == '.') *p = *d;
     }
-    if (now_) {
-      ui::set_text(now_, rate);
-      ui::set_color(now_, theme::MUTED);
-    }
+    if (now_) ui::set_text(now_, rate);
 
-    // The icon: pouring while it rains hard, blue in its circle while it rains or will within the hour.
+    // The icon: pouring while it rains hard.
     ui::set_text(icon_, ui::icon(now_rate_ >= 2.5f ? POURING : RAINY));
-    ui::set_color(icon_, wet ? theme::ON_ACCENT : theme::MUTED);
-    ui::set_fill(circle_, tessera::Tone::NORMAL, wet ? theme::ACCENT : theme::TRACK);
-    // Dry, a lighter circle, so the grey icon reads on it in the light look too.
-    set_bg_opa(circle_, wet ? LV_OPA_COVER : LV_OPA_60);
-
+    wet_ = wet;
+    paint_colors();
     if (chart_) paint_chart();
   }
 
+  // A new look: every colour again, as a screen that keeps its pages only calls this.
   void on_theme() override {
     for (lv_obj_t *t : tick_)
       if (t) ui::set_color(t, theme::MUTED);
     if (base_) ui::set_fill(base_, tessera::Tone::NORMAL, theme::TRACK);
+    paint_colors();
+    if (chart_) paint_chart();
   }
 
  private:
@@ -236,6 +229,18 @@ class RainTile : public tessera::Tile {
     std::string text = tessera::format(plugin_->text("hours"), h);
     if (m) text += " " + tessera::format(plugin_->text("min"), m);
     return text;
+  }
+
+  // The colours of the words, the icon and its circle: blue while it rains or will within the hour.
+  void paint_colors() {
+    if (line_) ui::set_color(line_, theme::INK_SOFT);
+    if (title_) ui::set_color(title_, theme::INK);
+    if (now_) ui::set_color(now_, theme::MUTED);
+    if (!icon_ || !circle_) return;
+    ui::set_color(icon_, wet_ ? theme::ON_ACCENT : theme::MUTED);
+    ui::set_fill(circle_, tessera::Tone::NORMAL, wet_ ? theme::ACCENT : theme::TRACK);
+    // Dry, a lighter circle, so the grey icon reads on it in the light look too.
+    set_bg_opa(circle_, wet_ ? LV_OPA_COVER : LV_OPA_60);
   }
 
   // The radar series: rain rates (mm/h) in five-minute steps from the first step's start. The rain now is the first
@@ -281,7 +286,7 @@ class RainTile : public tessera::Tile {
   char name_[48]{};
   int width_ = 0, height_ = 0, title_h_ = 0, line_h_ = 0, body_h_ = 0, gap_ = 0, top_ = 0, dia_ = 0;
   int text_x_ = 0, now_w_ = 0, chart_h_ = 0, chart_y_ = 0, bars_ = 0, bar_w_ = 0, bar_gap_ = 0, step_ = 5;
-  bool radar_ = false, chart_ = true, compact_ = false, have_entity_ = false, unavailable_ = false;
+  bool wet_ = false, radar_ = false, chart_ = true, compact_ = false, have_entity_ = false, unavailable_ = false;
   uint32_t start_ = 0, end_ = 0;
   float minutes_ = 0, now_rate_ = 0;
   float rain_[MAX_BARS]{};
